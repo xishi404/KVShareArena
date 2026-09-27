@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use KVShareArena, please cite the paper."
+title: "KVShareArena"
+repository-code: "https://github.com/xishi404/KVShare-Arena"
+url: "https://xishi404.github.io/KVShare-Arena/"
+license: Apache-2.0
+authors:
+  - family-names: Shi
+    given-names: Xi
+  - family-names: Zheng
+    given-names: Mengxin
+  - family-names: Lou
+    given-names: Qian
+preferred-citation:
+  type: article
+  title: "KVShareArena: KV-Cache Reuse Across Contexts and Model Checkpoints"
+  authors:
+    - family-names: Shi
+      given-names: Xi
+    - family-names: Zheng
+      given-names: Mengxin
+    - family-names: Lou
+      given-names: Qian
+  journal: "arXiv preprint arXiv:2609.10266"
+  year: 2026
+  url: "https://arxiv.org/abs/2609.10266"
+  identifiers:
+    - type: doi
+      value: "10.48550/arXiv.2609.10266"

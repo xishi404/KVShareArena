@@ -1,0 +1,29 @@
+{
+ "model": "Qwen3-30B-A3B",
+ "model_slug": "qwen3-30b-a3b",
+ "metric": "LongBench official token-level F1",
+ "pgr_def": "PGR = (method - floor) / (ceiling - floor); 'oracle' is the full-recomputation ceiling, 'floor' answers without the documents, and 'naive_pos' is position alignment.",
+ "coverage": "Full-set means for every Retrieved Evidence subset.",
+ "tracks": {
+  "re": {
+   "qasper": {
+    "n": 1000,
+    "floor_mean": 0.1486,
+    "oracle_mean": 0.4531,
+    "naive_pos_mean": 0.3544
+   },
+   "multifieldqa_en": {
+    "n": 150,
+    "floor_mean": 0.1972,
+    "oracle_mean": 0.5612,
+    "naive_pos_mean": 0.456
+   },
+   "hotpotqa": {
+    "n": 1000,
+    "floor_mean": 0.3183,
+    "oracle_mean": 0.6347,
+    "naive_pos_mean": 0.3487
+   }
+  }
+ }
+}

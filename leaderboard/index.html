@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KVShareArena leaderboard</title>
+<style>
+  :root {
+    --bg: #fafaf9; --fg: #1d1f23; --muted: #5d6470; --line: #e2e3e6; --card: #ffffff;
+    --accent: #2b67a8; --accent-soft: #e7eff9; --up: #1d7539; --down: #b3261e; --chip: #f0f1f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131417; --fg: #e7e8ea; --muted: #9ba2ac; --line: #2c2f34; --card: #1b1d21;
+      --accent: #82b2e8; --accent-soft: #1f2b3a; --up: #72d192; --down: #f2958d; --chip: #25282d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  section { margin-top: 28px; }
+  h2 { font-size: 18px; margin: 0 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+  input[type=range] { width: 220px; accent-color: var(--accent); }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; color: var(--fg); background: var(--chip); border: 1px solid var(--line);
+           border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+  button[aria-pressed=true], button[aria-selected=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; background: var(--card);
+          border: 1px solid var(--line); border-radius: 10px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .m { text-align: left; white-space: normal; min-width: 220px; }
+  .rank { text-align: left; color: var(--muted); width: 2.5em; }
+  .cls { font-size: 12px; color: var(--muted); }
+  .score { font-weight: 600; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .group td { text-align: left; font-size: 13px; color: var(--muted); background: var(--chip); }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  dl { margin: 0; }
+  dt { font-weight: 600; margin-top: 10px; }
+  dd { margin: 2px 0 0; color: var(--muted); }
+  sup { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>KVShareArena leaderboard</h1>
+    <p class="sub">Results reported in the paper, <a href="https://arxiv.org/abs/2609.10266">arXiv:2609.10266</a>. Code and data: <a href="https://github.com/xishi404/KVShare-Arena">github.com/xishi404/KVShare-Arena</a>.</p>
+  </header>
+  <p>Each method reuses separately built KV caches after the text before them changes. All methods are
+  ranked in one list by quality and speed, which every method is measured on in the same way; KV-cache memory
+  is compared in a separate table below. The reference row, position alignment, is not scored; it appears in the
+  per-model table.</p>
+
+  <section class="card" aria-labelledby="w-title">
+    <h2 id="w-title">Score weights</h2>
+    <div class="controls">
+      <label for="w">Quality weight: <strong id="w-val"></strong></label>
+      <input id="w" type="range" min="0" max="100" step="5" value="50">
+      <div class="presets" id="presets"></div>
+    </div>
+    <p class="note" id="formula"></p>
+  </section>
+
+  <section>
+    <h2>Leaderboard: quality and speed</h2>
+    <div class="scroll"><table id="t-rank">
+      <thead><tr><th class="rank">#</th><th class="m">Method</th><th title="Mean PGR over five models and three QA subsets">Quality</th>
+      <th title="Share of time to first token saved, averaged over five models, caches available">Speed</th><th>Score</th></tr></thead>
+      <tbody></tbody></table></div>
+    <p class="note" id="footnotes"></p>
+  </section>
+
+  <section>
+    <h2>KV-cache memory (not scored)</h2>
+    <div class="scroll"><table id="t-mem">
+      <thead><tr><th class="m">Method</th><th title="Share of KV-cache bytes saved, averaged over five models">Memory saved</th>
+      <th title="Mean PGR over five models and three QA subsets">Quality</th></tr></thead>
+      <tbody></tbody></table></div>
+    <p class="note">Compression methods only. Repair methods keep the full KV cache; KVPacket's added tokens use about 3% more.</p>
+  </section>
+
+  <section>
+    <h2>Quality on each model</h2>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="scroll"><table id="t-board"><thead></thead><tbody></tbody></table></div>
+    <p class="note">PGR against each model's own floor and ceiling. An upward arrow marks a significant gain over position
+    alignment (paired bootstrap, 95% interval). The last column averages the five models; &uarr;n counts the
+    models with a significant gain.</p>
+  </section>
+
+  <section>
+    <h2>Definitions</h2>
+    <dl id="defs"></dl>
+  </section>
+</main>
+<script src="leaderboard_data.js"></script>
+<script src="score.js"></script>
+<script>
+(function () {
+  'use strict';
+  const D = window.KVA_LEADERBOARD;
+  const S = window.KVAScore;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const fmt = x => (typeof x !== 'number' || !isFinite(x)) ? '—'
+    : (x < 0 ? '−' : '') + Math.abs(x).toFixed(3).replace(/^0(?=\.)/, '');
+  let subset = D.subsets[0].key;
+
+  function label(m) {
+    let t = esc(m.name);
+    if (D.footnotes[m.key]) t += `<sup title="${esc(D.footnotes[m.key])}">*</sup>`;
+    return `${t}<br><span class="cls">${esc(D.classes[m.class] || '')}</span>`;
+  }
+
+  function fillRanked(w) {
+    $('t-rank').querySelector('tbody').innerHTML = S.ranked(D.methods, w).map((m, i) =>
+      `<tr><td class="rank">${i + 1}</td><td class="m">${label(m)}</td><td>${fmt(m.quality)}</td>` +
+      `<td>${fmt(m.speed)}</td><td class="score">${fmt(m.score)}</td></tr>`).join('');
+  }
+
+  function fillMemory() {
+    const rows = D.methods.filter(m => m.group === 'compression')
+      .sort((a, b) => (Math.round(b.memory * 1000) - Math.round(a.memory * 1000)) || (b.quality - a.quality));
+    $('t-mem').querySelector('tbody').innerHTML = rows.map(m =>
+      `<tr><td class="m">${label(m)}</td><td>${fmt(m.memory)}</td><td>${fmt(m.quality)}</td></tr>`).join('');
+  }
+
+  function cell(c) {
+    if (!c || typeof c.pgr !== 'number') return '<td>—</td>';
+    const arrow = c.sig && c.dir === 'up' ? ' <span class="up">↑</span>' : '';
+    return `<td>${fmt(c.pgr)}${arrow}</td>`;
+  }
+
+  function fillBoard() {
+    const head = '<tr><th class="m">Method</th>' + D.models.map(b => `<th>${esc(b.name)}</th>`).join('') +
+      '<th>Mean</th></tr>';
+    $('t-board').querySelector('thead').innerHTML = head;
+    const groups = [['reference', 'Reference'], ['repair', 'Repair methods'], ['compression', 'Compression methods']];
+    let body = '';
+    for (const [g, title] of groups) {
+      body += `<tr class="group"><td colspan="${D.models.length + 2}">${title}</td></tr>`;
+      for (const m of D.methods.filter(r => r.group === g)) {
+        const mean = m.subset_mean[subset];
+        body += `<tr><td class="m">${label(m)}</td>` + D.models.map(b => cell(m.boards[b.key][subset])).join('') +
+          `<td>${fmt(mean.pgr)}${mean.up ? ` <span class="up">↑${mean.up}</span>` : ''}</td></tr>`;
+      }
+    }
+    $('t-board').querySelector('tbody').innerHTML = body;
+    for (const btn of $('tabs').children) btn.setAttribute('aria-selected', String(btn.dataset.key === subset));
+  }
+
+  function render() {
+    const w = Number($('w').value) / 100;
+    $('w-val').textContent = `${Math.round(w * 100)}% quality, ${Math.round((1 - w) * 100)}% speed`;
+    $('formula').textContent = `Score = ${w.toFixed(2)} × Quality + ${(1 - w).toFixed(2)} × Speed. ` +
+      'Memory is compared separately below.';
+    fillRanked(w);
+    for (const btn of $('presets').children) btn.setAttribute('aria-pressed', String(Math.abs(Number(btn.dataset.w) - w) < 1e-9));
+  }
+
+  $('presets').innerHTML = D.presets.map(p =>
+    `<button type="button" data-w="${p.w}">${esc(p.label)} (${Math.round(p.w * 100)}%)</button>`).join('');
+  $('presets').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { $('w').value = Math.round(Number(b.dataset.w) * 100); render(); }
+  });
+  $('w').addEventListener('input', render);
+
+  $('tabs').innerHTML = D.subsets.map(s =>
+    `<button type="button" role="tab" data-key="${esc(s.key)}">${esc(s.name)}, ${s.n.toLocaleString('en-US')} questions</button>`).join('');
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { subset = b.dataset.key; fillBoard(); }
+  });
+
+  $('footnotes').innerHTML = `* ${esc(D.footnotes.kvcomm_warm)}`;
+  $('defs').innerHTML = Object.entries(D.definitions).map(([k, v]) =>
+    `<dt>${esc(k.charAt(0).toUpperCase() + k.slice(1))}</dt><dd>${esc(v)}</dd>`).join('');
+
+  render();
+  fillMemory();
+  fillBoard();
+})();
+</script>
+</body>
+</html>

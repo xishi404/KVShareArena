@@ -1,0 +1,1785 @@
+{
+ "schema_version": "kva.leaderboard.v2",
+ "title": "KVShareArena leaderboard",
+ "definitions": {
+  "quality": "Mean PGR over five models and three QA subsets. PGR = (method - floor) / (ceiling - floor), where the floor answers without the documents and the ceiling fully recomputes the prompt, both on the same model.",
+  "speed": "Share of time to first token saved relative to the same model's full recomputation, with the caches already available, averaged over the five models and three subsets.",
+  "memory": "Share of KV-cache bytes saved relative to the uncompressed bf16 cache, measured on the actual tensors and averaged over the five models and three subsets.",
+  "score": "Score = w x Quality + (1 - w) x Speed for every method, ranked in one list. Memory is compared in a separate table and is not scored. The reference row, position alignment, is not scored.",
+  "significance": "An upward arrow marks a significant gain over position alignment: the 95% paired bootstrap interval of the difference excludes zero (10,000 resamples, seed 20260730)."
+ },
+ "presets": [
+  {
+   "label": "Quality first",
+   "w": 0.7
+  },
+  {
+   "label": "Balanced",
+   "w": 0.5
+  },
+  {
+   "label": "Speed first",
+   "w": 0.3
+  }
+ ],
+ "models": [
+  {
+   "key": "4B",
+   "name": "Qwen3-4B"
+  },
+  {
+   "key": "8B",
+   "name": "Qwen3-8B"
+  },
+  {
+   "key": "14B",
+   "name": "Qwen3-14B"
+  },
+  {
+   "key": "30B",
+   "name": "Qwen3-30B-A3B"
+  },
+  {
+   "key": "Llama",
+   "name": "Llama-3.1-8B-Instruct"
+  }
+ ],
+ "subsets": [
+  {
+   "key": "qasper",
+   "name": "Scientific-paper QA (Qasper)",
+   "n": 1000
+  },
+  {
+   "key": "multifieldqa_en",
+   "name": "Single-document QA (MultiFieldQA-en)",
+   "n": 150
+  },
+  {
+   "key": "hotpotqa",
+   "name": "Multi-hop QA (HotpotQA)",
+   "n": 1000
+  }
+ ],
+ "classes": {
+  "1": "selective recomputation",
+  "2": "attention calibration",
+  "3": "position alignment",
+  "4": "anchor-delta reuse",
+  "6": "fine-tuned repair",
+  "7": "trained soft-token adapter",
+  "9": "compression under reuse"
+ },
+ "footnotes": {
+  "kvcomm_warm": "Recomputes the questions whose documents it has not seen."
+ },
+ "methods": [
+  {
+   "key": "cacheblend",
+   "name": "CacheBlend",
+   "class": "1",
+   "group": "repair",
+   "quality": 0.703813,
+   "speed": 0.735604,
+   "memory": 0.0,
+   "score_balanced": 0.719708,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.86802,
+     "up": 5,
+     "down": 0
+    },
+    "multifieldqa_en": {
+     "pgr": 0.80694,
+     "up": 5,
+     "down": 0
+    },
+    "hotpotqa": {
+     "pgr": 0.43648,
+     "up": 4,
+     "down": 0
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.7939,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.6851,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.4533,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.8572,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.7476,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.4395,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.8582,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.8108,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.3858,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.905,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.941,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.572,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.9258,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.8502,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.3318,
+      "sig": false,
+      "dir": null
+     }
+    }
+   }
+  },
+  {
+   "key": "legolink",
+   "name": "LegoLink",
+   "class": "1",
+   "group": "repair",
+   "quality": 0.6656,
+   "speed": 0.891296,
+   "memory": 0.0,
+   "score_balanced": 0.778448,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.8023,
+     "up": 4,
+     "down": 0
+    },
+    "multifieldqa_en": {
+     "pgr": 0.73186,
+     "up": 4,
+     "down": 0
+    },
+    "hotpotqa": {
+     "pgr": 0.46264,
+     "up": 4,
+     "down": 0
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.802,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.6854,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.5047,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.8533,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.6742,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.4961,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.8525,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.8181,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.4338,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.751,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.843,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.485,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.7527,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.6386,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.3936,
+      "sig": false,
+      "dir": null
+     }
+    }
+   }
+  },
+  {
+   "key": "legolink0",
+   "name": "LegoLink (k=0)",
+   "class": "1",
+   "group": "repair",
+   "quality": 0.57532,
+   "speed": 0.897535,
+   "memory": 0.0,
+   "score_balanced": 0.736427,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.71822,
+     "up": 2,
+     "down": 0
+    },
+    "multifieldqa_en": {
+     "pgr": 0.64158,
+     "up": 3,
+     "down": 0
+    },
+    "hotpotqa": {
+     "pgr": 0.36616,
+     "up": 3,
+     "down": 0
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.7628,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.5537,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.2879,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.5687,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.4887,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.3971,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.6824,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.569,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.2742,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.765,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.821,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.454,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.8122,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.7755,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.4176,
+      "sig": false,
+      "dir": null
+     }
+    }
+   }
+  },
+  {
+   "key": "ape",
+   "name": "APE",
+   "class": "2",
+   "group": "repair",
+   "quality": 0.60088,
+   "speed": 0.895998,
+   "memory": 0.0,
+   "score_balanced": 0.748439,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.60464,
+     "up": 0,
+     "down": 1
+    },
+    "multifieldqa_en": {
+     "pgr": 0.70164,
+     "up": 2,
+     "down": 0
+    },
+    "hotpotqa": {
+     "pgr": 0.49636,
+     "up": 5,
+     "down": 0
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.4129,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.5254,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.5453,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.5488,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.6327,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.4921,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.6074,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.7422,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.504,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.634,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.738,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.421,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.8201,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.8699,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.5194,
+      "sig": true,
+      "dir": "up"
+     }
+    }
+   }
+  },
+  {
+   "key": "kvpacket",
+   "name": "KVPacket",
+   "class": "7",
+   "group": "repair",
+   "quality": 0.681067,
+   "speed": 0.896241,
+   "memory": -0.02532,
+   "score_balanced": 0.788654,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.7885,
+     "up": 5,
+     "down": 0
+    },
+    "multifieldqa_en": {
+     "pgr": 0.7368,
+     "up": 4,
+     "down": 0
+    },
+    "hotpotqa": {
+     "pgr": 0.5179,
+     "up": 5,
+     "down": 0
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.7976,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.6583,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.5432,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.7495,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.645,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.4685,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.7456,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.736,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.5553,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.787,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.82,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.412,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.8628,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.8247,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.6105,
+      "sig": true,
+      "dir": "up"
+     }
+    }
+   }
+  },
+  {
+   "key": "blockattn",
+   "name": "Block-Attention",
+   "class": "6",
+   "group": "repair",
+   "quality": 0.4702,
+   "speed": 0.897491,
+   "memory": 0.0,
+   "score_balanced": 0.683846,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.55576,
+     "up": 0,
+     "down": 4
+    },
+    "multifieldqa_en": {
+     "pgr": 0.55064,
+     "up": 0,
+     "down": 0
+    },
+    "hotpotqa": {
+     "pgr": 0.3042,
+     "up": 4,
+     "down": 0
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.4229,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.4787,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.397,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.4889,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.4707,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.124,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.617,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.5421,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.295,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.606,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.702,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.153,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.644,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.5597,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.552,
+      "sig": true,
+      "dir": "up"
+     }
+    }
+   }
+  },
+  {
+   "key": "kvcomm_warm",
+   "name": "KVCOMM",
+   "class": "4",
+   "group": "repair",
+   "quality": 0.800733,
+   "speed": 0.1788,
+   "memory": 0.0,
+   "score_balanced": 0.489767,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.5462,
+     "up": 1,
+     "down": 2
+    },
+    "multifieldqa_en": {
+     "pgr": 0.8566,
+     "up": 5,
+     "down": 0
+    },
+    "hotpotqa": {
+     "pgr": 0.9994,
+     "up": 5,
+     "down": 0
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.576,
+      "sig": true,
+      "dir": "up"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.851,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.998,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.539,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.847,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 1.001,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.609,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.862,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.999,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.546,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.883,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 1.002,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.461,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.84,
+      "sig": true,
+      "dir": "up"
+     },
+     "hotpotqa": {
+      "pgr": 0.997,
+      "sig": true,
+      "dir": "up"
+     }
+    }
+   }
+  },
+  {
+   "key": "quant",
+   "name": "Quant. 4-bit",
+   "class": "9",
+   "group": "compression",
+   "quality": 0.33136,
+   "speed": 0.860166,
+   "memory": 0.7188,
+   "score_balanced": 0.595763,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.54286,
+     "up": 0,
+     "down": 3
+    },
+    "multifieldqa_en": {
+     "pgr": 0.48332,
+     "up": 0,
+     "down": 2
+    },
+    "hotpotqa": {
+     "pgr": -0.0321,
+     "up": 0,
+     "down": 4
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.3066,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.2679,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": -0.3904,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.388,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.3821,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": -0.1153,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.6202,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.5557,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.1254,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.656,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.595,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": -0.16,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.7435,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.6159,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.3798,
+      "sig": false,
+      "dir": null
+     }
+    }
+   }
+  },
+  {
+   "key": "snapkv_r025",
+   "name": "SnapKV (r=.25)",
+   "class": "9",
+   "group": "compression",
+   "quality": 0.435093,
+   "speed": 0.907672,
+   "memory": 0.25012,
+   "score_balanced": 0.671383,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.60008,
+     "up": 0,
+     "down": 2
+    },
+    "multifieldqa_en": {
+     "pgr": 0.49358,
+     "up": 0,
+     "down": 3
+    },
+    "hotpotqa": {
+     "pgr": 0.21162,
+     "up": 1,
+     "down": 0
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.47,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.3031,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.3662,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.5407,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.3521,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.0258,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.6192,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.5184,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.1848,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.627,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.693,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.086,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.7435,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.6013,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.3953,
+      "sig": false,
+      "dir": null
+     }
+    }
+   }
+  },
+  {
+   "key": "snapkv_r05",
+   "name": "SnapKV (r=.5)",
+   "class": "9",
+   "group": "compression",
+   "quality": 0.399447,
+   "speed": 0.917611,
+   "memory": 0.499953,
+   "score_balanced": 0.658529,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.55192,
+     "up": 0,
+     "down": 5
+    },
+    "multifieldqa_en": {
+     "pgr": 0.43116,
+     "up": 0,
+     "down": 5
+    },
+    "hotpotqa": {
+     "pgr": 0.21526,
+     "up": 0,
+     "down": 0
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.4502,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.2858,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.3619,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.4987,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.3007,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.0407,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.5542,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.4413,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.1535,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.589,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.59,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.119,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.6675,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.538,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.4012,
+      "sig": false,
+      "dir": null
+     }
+    }
+   }
+  },
+  {
+   "key": "knorm_r025",
+   "name": "Knorm (r=.25)",
+   "class": "9",
+   "group": "compression",
+   "quality": 0.433953,
+   "speed": 0.907483,
+   "memory": 0.25012,
+   "score_balanced": 0.670718,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.56044,
+     "up": 0,
+     "down": 3
+    },
+    "multifieldqa_en": {
+     "pgr": 0.47024,
+     "up": 0,
+     "down": 3
+    },
+    "hotpotqa": {
+     "pgr": 0.27118,
+     "up": 1,
+     "down": 0
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.4675,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.272,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.3563,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.5125,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.4255,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.0713,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.6833,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.6106,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.32,
+      "sig": true,
+      "dir": "up"
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.524,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.563,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.156,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.6149,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.4801,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.4523,
+      "sig": false,
+      "dir": null
+     }
+    }
+   }
+  },
+  {
+   "key": "knorm_r05",
+   "name": "Knorm (r=.5)",
+   "class": "9",
+   "group": "compression",
+   "quality": 0.271687,
+   "speed": 0.917851,
+   "memory": 0.499953,
+   "score_balanced": 0.594769,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.38736,
+     "up": 0,
+     "down": 5
+    },
+    "multifieldqa_en": {
+     "pgr": 0.26492,
+     "up": 0,
+     "down": 5
+    },
+    "hotpotqa": {
+     "pgr": 0.16278,
+     "up": 0,
+     "down": 3
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.2811,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.1251,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.1736,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.3384,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.2149,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": -0.0753,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.4314,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.2896,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.2489,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.43,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.369,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.004,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.4559,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.326,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.4627,
+      "sig": false,
+      "dir": null
+     }
+    }
+   }
+  },
+  {
+   "key": "tova",
+   "name": "TOVA (r=.25)",
+   "class": "9",
+   "group": "compression",
+   "quality": 0.421347,
+   "speed": 0.907605,
+   "memory": 0.25012,
+   "score_balanced": 0.664476,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.58586,
+     "up": 0,
+     "down": 4
+    },
+    "multifieldqa_en": {
+     "pgr": 0.48166,
+     "up": 0,
+     "down": 4
+    },
+    "hotpotqa": {
+     "pgr": 0.19652,
+     "up": 0,
+     "down": 1
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.4534,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.3312,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.3221,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.5328,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.3593,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.0156,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.5989,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.5086,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.1516,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.643,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.618,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.074,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.7012,
+      "sig": true,
+      "dir": "down"
+     },
+     "multifieldqa_en": {
+      "pgr": 0.5912,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": 0.4193,
+      "sig": false,
+      "dir": null
+     }
+    }
+   }
+  },
+  {
+   "key": "streaming",
+   "name": "StreamingLLM (r=.25)",
+   "class": "9",
+   "group": "compression",
+   "quality": 0.38816,
+   "speed": 0.90761,
+   "memory": 0.25012,
+   "score_balanced": 0.647885,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.62802,
+     "up": 0,
+     "down": 0
+    },
+    "multifieldqa_en": {
+     "pgr": 0.50438,
+     "up": 0,
+     "down": 1
+    },
+    "hotpotqa": {
+     "pgr": 0.03208,
+     "up": 0,
+     "down": 5
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.4844,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.4006,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.1984,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.599,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.3982,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": -0.0536,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.6212,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.4691,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": -0.0068,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.669,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.622,
+      "sig": true,
+      "dir": "down"
+     },
+     "hotpotqa": {
+      "pgr": -0.08,
+      "sig": true,
+      "dir": "down"
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.7665,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.632,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.1024,
+      "sig": true,
+      "dir": "down"
+     }
+    }
+   }
+  },
+  {
+   "key": "naive_pos",
+   "name": "Position alignment",
+   "class": "3",
+   "group": "reference",
+   "quality": 0.463087,
+   "subset_mean": {
+    "qasper": {
+     "pgr": 0.62994,
+     "up": 0,
+     "down": 0
+    },
+    "multifieldqa_en": {
+     "pgr": 0.55048,
+     "up": 0,
+     "down": 0
+    },
+    "hotpotqa": {
+     "pgr": 0.20884,
+     "up": 0,
+     "down": 0
+    }
+   },
+   "boards": {
+    "4B": {
+     "qasper": {
+      "pgr": 0.5037,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.4079,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.3155,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "8B": {
+     "qasper": {
+      "pgr": 0.5684,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.4031,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.0297,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "14B": {
+     "qasper": {
+      "pgr": 0.651,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.5826,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.1938,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "30B": {
+     "qasper": {
+      "pgr": 0.676,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.711,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.096,
+      "sig": false,
+      "dir": null
+     }
+    },
+    "Llama": {
+     "qasper": {
+      "pgr": 0.7506,
+      "sig": false,
+      "dir": null
+     },
+     "multifieldqa_en": {
+      "pgr": 0.6478,
+      "sig": false,
+      "dir": null
+     },
+     "hotpotqa": {
+      "pgr": 0.4092,
+      "sig": false,
+      "dir": null
+     }
+    }
+   }
+  }
+ ]
+}

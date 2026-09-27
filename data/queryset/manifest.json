@@ -1,0 +1,152 @@
+{
+  "description": "Construction statistics of the frozen Retrieved Evidence question sets. See README.md in this directory for sources, splits, and licenses.",
+  "subsets": {
+    "qasper": {
+      "file": "qasper_n1000.jsonl",
+      "sha256": "0f953a1dcebbc9dc4c71042050088be062fd85cd8d06ed0b85f9e53e35c06156",
+      "n": 1000,
+      "target": 1000,
+      "seed": 42,
+      "tokenizer": "Qwen/Qwen3-8B",
+      "max_tok_D_plus_Q": 29000,
+      "n_tok_ctx": {
+        "min": 825,
+        "p50": 4532,
+        "p90": 6921,
+        "max": 21888,
+        "mean": 4715.4
+      },
+      "truncated_over_cap": 0,
+      "chunks": {
+        "min": 2,
+        "p50": 9,
+        "p90": 14,
+        "max": 43,
+        "mean": 9.7
+      },
+      "chunk_mode": "token512",
+      "date": "2026-09-17",
+      "extension": "qasper-v0.3 dev+test, seeded draw",
+      "lb_total": 200,
+      "lb_pool": 200,
+      "lb_dropped_len": 0,
+      "lb_dropped_struct": 0,
+      "lb_prefix_tok": {
+        "min": 1917,
+        "p50": 4680,
+        "p90": 7476,
+        "max": 21888,
+        "mean": 5034.6
+      },
+      "prefix_records_identical": 100,
+      "prefix_ids_identical": 100,
+      "first100_equals_frozen_n100": true,
+      "qasper_used_by_longbench": 200,
+      "qasper_candidates": 2254,
+      "qasper_dropped": {
+        "len": 1,
+        "struct": 0,
+        "empty_ctx": 0,
+        "dup_question": 1
+      }
+    },
+    "multifieldqa_en": {
+      "file": "multifieldqa_en_n150.jsonl",
+      "sha256": "860017337756e112f55b652fb047775595fb62eec6bd2b294ee23a1d3660eaae",
+      "n": 150,
+      "target": 150,
+      "seed": 42,
+      "tokenizer": "Qwen/Qwen3-8B",
+      "max_tok_D_plus_Q": 29000,
+      "n_tok_ctx": {
+        "min": 1313,
+        "p50": 7382,
+        "p90": 12012,
+        "max": 16461,
+        "mean": 7131.9
+      },
+      "truncated_over_cap": 0,
+      "chunks": {
+        "min": 3,
+        "p50": 15,
+        "p90": 24,
+        "max": 33,
+        "mean": 14.4
+      },
+      "chunk_mode": "token512",
+      "date": "2026-09-17",
+      "extension": "none (LongBench's whole subset)",
+      "lb_total": 150,
+      "lb_pool": 150,
+      "lb_dropped_len": 0,
+      "lb_dropped_struct": 0,
+      "lb_prefix_tok": {
+        "min": 1313,
+        "p50": 7382,
+        "p90": 12012,
+        "max": 16461,
+        "mean": 7131.9
+      },
+      "prefix_records_identical": 100,
+      "prefix_ids_identical": 100,
+      "first100_equals_frozen_n100": true
+    },
+    "hotpotqa": {
+      "file": "hotpotqa_n1000.jsonl",
+      "sha256": "0ea2cb02b4ce9ec68bf17ceefd98b8ac724833a735aa1d6a154bc315f2ba1eb4",
+      "n": 1000,
+      "target": 1000,
+      "seed": 42,
+      "tokenizer": "Qwen/Qwen3-8B",
+      "max_tok_D_plus_Q": 29000,
+      "n_tok_ctx": {
+        "min": 1167,
+        "p50": 15011,
+        "p90": 17760,
+        "max": 18067,
+        "mean": 13705.1
+      },
+      "truncated_over_cap": 0,
+      "chunks": {
+        "min": 2,
+        "p50": 9,
+        "p90": 10,
+        "max": 10,
+        "mean": 8.3
+      },
+      "chunk_mode": "passage",
+      "date": "2026-09-17",
+      "extension": "hotpot_qa distractor validation, seeded draw, pinned wiki dump",
+      "lb_total": 200,
+      "lb_pool": 200,
+      "lb_dropped_len": 0,
+      "lb_dropped_struct": 0,
+      "lb_prefix_tok": {
+        "min": 1844,
+        "p50": 15005,
+        "p90": 17000,
+        "max": 17600,
+        "mean": 13391.7
+      },
+      "prefix_records_identical": 100,
+      "prefix_ids_identical": 100,
+      "first100_equals_frozen_n100": true,
+      "hotpot_dev_rows": 7205,
+      "hotpot_titles_needed": 64935,
+      "hotpot_pages_on_hand": 60050,
+      "hotpot_candidates": 6153,
+      "hotpot_dropped": {
+        "gold_page_missing": 752,
+        "gold_too_long": 300,
+        "too_few_passages": 0,
+        "len": 0,
+        "struct": 0
+      },
+      "hotpot_budget_tok": 18000,
+      "obs_new_answer_in_ctx": "718/800",
+      "obs_new_gold_sentence_verbatim": "59/800",
+      "obs_longbench200_answer_in_ctx": "176/200",
+      "obs_longbench200_gold_sentence_verbatim": "8/200"
+    }
+  }
+}

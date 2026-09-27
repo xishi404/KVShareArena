@@ -1,0 +1,9 @@
+{
+  "README.md": "acc79489dea4713493af2c8260a4e9394eca27e1ee00f9d910513083f3842b27",
+  "agent_reports/hotpotqa_notes.jsonl": "27d9b5a045a8e215314c7ddb482dd19ddd996bbc904b062ce3164dcf43f09312",
+  "agent_reports/manifest.json": "119b42ef718e119735a5fe5f1805f857dfb70dacd8c7b1e1f82bfc4b1f0bf16b",
+  "hotpotqa_n1000.jsonl": "0ea2cb02b4ce9ec68bf17ceefd98b8ac724833a735aa1d6a154bc315f2ba1eb4",
+  "manifest.json": "7412a470c1eca7da62b94734baf41e1a756db5af99bc12f43a4ff8e7a55e3f73",
+  "multifieldqa_en_n150.jsonl": "860017337756e112f55b652fb047775595fb62eec6bd2b294ee23a1d3660eaae",
+  "qasper_n1000.jsonl": "0f953a1dcebbc9dc4c71042050088be062fd85cd8d06ed0b85f9e53e35c06156"
+}
